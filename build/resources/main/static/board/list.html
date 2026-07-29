@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <a href="/">홈(메인 페이지)</a>
+        <a href="/about.html">소개페이지</a>
+        <a href="/board/list.html">게시판</a>
+        <a href="/board/write.html">글쓰기</a>
+        <a href="/board/detail.html">상세보기</a>
+    <main>
+        <h1>게시판 목록</h1>
+        <table>
+            <thead>
+            <tr>
+                <th>게시판</th>
+                <th>번호</th>
+                <th>제목</th>
+                <th>작성자</th>
+            </tr>
+            </thead>
+                <tbody id="board-list">
+                    <tr>
+                        <td>게시글 불러오는중...</td>
+                    </tr>
+                </tbody>
+            
+        </table>
+        <a class="btn" href="/board/write.html">글쓰기</a>
+        
+    </main>
+    <script>
+        fetchBoards();
+        function fetchBoards() {
+            fetch("/api/boards")
+            .then(response => response.json())
+            .then(data => {
+                console.log("서버에서 받은 목록:",data);
+                const list = document.getElementById("board-list");
+                list.innerHTML ="";
+                if(data.length ===0) {
+                    list.innerHTML='<tr><td>등록된 글 없음.</td></tr>';
+                    return;
+                }
+
+                data.forEach(board => {
+                    const now = document.createElement("tr");
+                    now.innerHTML=`
+                    <td>${board.id}</td>
+                    <td onclick = "goDetail(${board.id})">${board.title}</td>
+                    <td>${board.writer}</td>
+                    `;
+                    list.appendChild(now);
+                });
+            });
+        }
+        function goDetail(id) {
+            location.href = "/board/detail.html?id=" +id;
+        }
+    </script>
+</body>
+</html>

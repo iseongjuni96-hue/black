@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리반 커뮤니티</title>
+    <style>
+        header {
+            background-color: green;
+            color: aliceblue;
+        }
+        nav {
+            border: 1px solid #ddd;
+            padding: 15px;
+            background-color: lightblue;
+        }
+        nav a {
+            color: #333;
+            margin: 0 15px;
+            font-weight: bold;
+            background-color: darkblue;
+            padding: 5px 15px;
+        }
+        nav a :hover{
+            color: bisque;
+        }
+
+    </style>
+</head>
+<body>
+    <header>
+        <h1>우리반 커뮤니티</h1>
+        <p>Spring boot로 만드는 첫 웹사이트</p>
+    </header>
+    <nav>
+        <a href="/">홈(메인 페이지)</a>
+        <a href="/about.html">소개페이지</a>
+        <a href="/board/list.html">게시판</a>
+        <a href="/board/write.html">글쓰기</a>
+        <a href="/board/detail.html">상세보기</a>
+        
+    </nav>
+    <main>
+        <h2>환영합니다</h2>
+        <p>우리 조 주제에 맞는 내용이 나오게</p>
+        <p>이 사이트는 수업 내용으로 만든 간단한 커뮤니티 입니다.</p>
+        <p>메뉴를 누루면 다른 페이지로 이동합니다(5페이지 이상) </p>
+        
+
+          <button onclick="loadMessage()">메시지 가져오기</button>
+        <p id="result"></p>
+
+        <button onclick="loadStudent()">학생 정보 가져오기</button>
+        <div id="student-box"></div>
+
+        <button id="loadStudents">학생들 목록 가져오기</button>
+        <div id="student-list"></div>
+        <script>
+            function loadMessage() {
+                fetch("/api/message")
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById("result").innerText=data;
+                });
+            }
+
+            function loadStudent() {
+                fetch("/api/student")
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById("student-box").innerHTML=`
+                    <h3>${data.name}</h3>
+                    <p>점수: ${data.score}</p>
+                    `;
+                });
+            }
+
+            function loadStudents() {
+                fetch("/api/students")
+                .then(response => response.json())
+                .then(data => {
+                    const listBox = document.getElementById("student-list");
+                    listBox.innerHTML="";
+                    console.log(data);
+                    data.forEach(student => {
+                        const item = document.createElement("div");
+                        item.innerHTML+=`
+                        <h3>${student.name}</h3>
+                        <p>점수: ${student.score}</p>
+                        `;
+
+                        listBox.appendChild(item);
+                    });
+                });
+            }
+        </script>
+        
+        
+    </main>
+    <input type="text" id="message" placeholder="메시지 입력">
+    <button onclick="sendMessage">보내기</button>
+    <div id="result">결과를 나타내는 곳</div>
+
+    <script>
+        function sendMessage() {
+            
+            const message = document.getElementById("message").value;
+            fetch("api/echo"), {
+                method: "POST",
+                headers: {
+                    "Content-Type":"application.json"
+                },
+                body:JSON.stringify( {
+                    message:message
+                })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById("result").innerHTML +=arguments
+                    "서버가 받은 메세지:" + data.message;
+                })
+                
+
+            }
+            console.log(data);
+        }
+        
+    </script>
+
+</body>
+ 
+</html>
